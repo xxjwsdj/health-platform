@@ -1,0 +1,142 @@
+/* 康知 HealthKnow · 全局样式与设计令牌（与 .lingma/rules 保持一致） */
+:root {
+  --hk-primary: #16796b;
+  --hk-primary-dark: #106356;
+  --hk-primary-light: #e6f4f1;
+  --hk-accent: #2f8fd8;
+  --hk-warn: #e8833a;
+  --hk-danger: #d9534f;
+  --hk-text: #1f2d2b;
+  --hk-text-sub: #6b7c79;
+  --hk-bg: #f5f8f7;
+  --hk-card: #ffffff;
+  --hk-border: #e3ecea;
+  --hk-radius: 12px;
+  --hk-shadow: 0 6px 20px rgba(22, 121, 107, 0.08);
+
+  /* 覆盖 Element Plus 主色 */
+  --el-color-primary: #16796b;
+  --el-color-primary-light-3: #4a9a8e;
+  --el-color-primary-light-5: #8bbfb6;
+  --el-color-primary-light-7: #c2ded9;
+  --el-color-primary-light-8: #d9ebe8;
+  --el-color-primary-light-9: #e6f4f1;
+  --el-color-primary-dark-2: #106356;
+  --el-border-radius-base: 8px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  color: var(--hk-text);
+  background: var(--hk-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--hk-primary);
+  text-decoration: none;
+}
+
+/* 通用卡片 */
+.hk-card {
+  background: var(--hk-card);
+  border-radius: var(--hk-radius);
+  box-shadow: var(--hk-shadow);
+  padding: 20px;
+}
+
+.hk-page-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hk-page-desc {
+  margin: 6px 0 20px;
+  color: var(--hk-text-sub);
+  font-size: 13px;
+}
+
+/* AI 素材角标（合规：每处 AIGC 素材必须有可见标识） */
+.hk-ai-badge {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  background: rgba(22, 121, 107, 0.88);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
+  padding: 4px 6px;
+  border-radius: 6px;
+  letter-spacing: 0.5px;
+  pointer-events: none;
+}
+
+.hk-ai-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--hk-primary);
+  background: var(--hk-primary-light);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+/* 免责声明条 */
+.hk-disclaimer {
+  margin-top: 16px;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #8a6d3b;
+  background: #fdf6e7;
+  border: 1px solid #f3e2bd;
+  border-left: 4px solid var(--hk-warn);
+  border-radius: 8px;
+}
+
+/* 表格页统一工具栏 */
+.hk-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.hk-toolbar .grow {
+  flex: 1;
+}
+
+.hk-empty-cover {
+  width: 64px;
+  height: 48px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #e6f4f1, #d9ebe8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--hk-primary);
+  font-size: 20px;
+}
+
+.el-table th.el-table__cell {
+  background: #f7fbfa !important;
+  color: var(--hk-text) !important;
+  font-weight: 600;
+}
