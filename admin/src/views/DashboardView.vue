@@ -204,12 +204,22 @@ function renderPie() {
     series: [
       {
         type: 'pie',
-        radius: ['48%', '72%'],
-        center: ['50%', '54%'],
+        // 该卡片仅占 1/3 宽，圆环不宜过大，否则外置标签会被卡片边界裁切
+        radius: ['38%', '56%'],
+        center: ['50%', '50%'],
         avoidLabelOverlap: true,
         itemStyle: { borderColor: '#fff', borderWidth: 2 },
-        label: { formatter: '{b}\n{c} 篇', color: '#4a5c59', fontSize: 12 },
-        labelLine: { length: 10, length2: 12 },
+        // 卡片仅占 1/3 宽：圆环收小给标签让位，并显式指定标签宽度 +
+        // overflow:'break'，否则最左侧的"妇幼保健"会被 ECharts 截成"妇幼…"
+        label: {
+          formatter: '{b}\n{c} 篇',
+          color: '#4a5c59',
+          fontSize: 11,
+          lineHeight: 15,
+          width: 56,
+          overflow: 'break',
+        },
+        labelLine: { length: 6, length2: 10 },
         data,
       },
     ],
