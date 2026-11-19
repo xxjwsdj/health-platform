@@ -95,7 +95,7 @@ health-platform/
 ## 四、Git 规范（任务1 步骤3）
 
 ```
-main            可发布版本（打 tag：v1.0.0）
+main            可发布版本（已打 tag：v1.0.0、v1.0.1）
 └── develop     集成分支
     ├── feature-article    文章模块
     ├── feature-qa         问答模块
