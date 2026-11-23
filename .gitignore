@@ -30,3 +30,4 @@ _req.txt
 *.swp
 
 # 说明：AIGC 素材图片（assets/）与文档（docs/）属于交付物，不忽略
+assets/images/_source/
