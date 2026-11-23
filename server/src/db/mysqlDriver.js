@@ -51,6 +51,12 @@ function buildWhere(where = {}) {
 }
 
 async function init() {
+  // 首次启动自动建库建表并导入种子数据（幂等，不覆盖已有数据）
+  const setup = require('./mysqlSetup');
+  const result = await setup.ensureSchema();
+  if (result.seeded) {
+    console.log(`[db] 已初始化 MySQL 数据库并导入种子数据 ${result.inserted} 行`);
+  }
   pool = mysql.createPool({
     host: config.db.host,
     port: config.db.port,

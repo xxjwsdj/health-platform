@@ -1,9 +1,9 @@
 -- ============================================================
 -- 康知 HealthKnow · 医药健康科普平台 数据库建表脚本 (MySQL 8.0)
 -- 对应《需求与设计说明书》ER 图 与 docs/00-系统契约.md
--- 执行：mysql -u root -p < server/sql/schema.sql
--- 说明：后端默认使用零依赖 JSON 驱动以便开箱运行；
---       配置 DB_DRIVER=mysql 与 .env 后即切换到本脚本所定义的结构。
+-- 执行：mysql -u root -p < server/sql/schema.sql（或由后端自动执行）
+-- 说明：DB_DRIVER=mysql 时，后端首次启动会自动执行本脚本并导入种子数据；
+--       未安装 MySQL 时可使用默认 JSON 驱动（零依赖开箱运行）作为降级方案。
 -- ============================================================
 
 CREATE DATABASE IF NOT EXISTS health_know
@@ -146,16 +146,13 @@ CREATE TABLE `assets` (
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ------------------------------------------------------------
--- 初始数据（密码统一为 Admin@123 / Editor@123 / User@123 的 bcrypt 哈希，
---           由 server/src/db/seed.js 在 JSON 驱动下生成，此处仅占位说明）
+-- 种子数据说明：
+--   初始分类 / 3 个账号 / 8 篇文章 / 问答 / 收藏 / AIGC 素材登记，
+--   与 JSON 驱动共用同一份 server/src/db/seed.js，
+--   首次以 DB_DRIVER=mysql 启动时由 src/db/mysqlSetup.js 自动参数化导入，
+--   也可手动执行：npm run db:init（幂等）/ npm run db:init -- --reset（清库重建）。
+--   （密码为 Admin@123 / Editor@123 / User@123 的 bcrypt 哈希）
 -- ------------------------------------------------------------
-INSERT INTO `categories` (`name`, `slug`, `icon`, `description`, `sort_order`) VALUES
-  ('慢病管理',   'chronic',      '🩺', '高血压、糖尿病等慢性病的日常管理与监测', 1),
-  ('合理用药',   'medication',   '💊', '读懂药品说明书，避免常见用药误区',       2),
-  ('营养膳食',   'nutrition',    '🥗', '均衡膳食与不同人群的营养建议',           3),
-  ('心理健康',   'mental',       '🧠', '情绪识别、压力管理与睡眠改善',           4),
-  ('妇幼保健',   'maternal',     '🤱', '孕产期与儿童成长的健康知识',             5),
-  ('急救常识',   'firstaid',     '🚑', '家庭常见意外的正确处置方式',             6);
 
 -- 视图：管理端看板分类分布统计
 CREATE OR REPLACE VIEW `v_category_article_count` AS

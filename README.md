@@ -27,10 +27,14 @@ cd admin && npm install && npm run dev        # http://localhost:5173
 cd mobile && npm install && npm run dev:h5    # http://localhost:5174
 ```
 
-> 后端默认使用**零依赖 JSON 文件驱动**（`server/data/db.json`），`npm install` 后即可直接运行，无需安装 MySQL。
-> 需要切换到 MySQL 时：执行 `server/sql/schema.sql`，复制 `.env.example` 为 `.env` 并设置 `DB_DRIVER=mysql` 及连接参数。
+> **数据层（双驱动，同一套 service 代码）**
+> - **MySQL 8（课程主线，推荐）**：复制 `server/.env.example` 为 `.env`，设置 `DB_DRIVER=mysql` 与连接参数后 `npm start`。
+>   **首次启动自动完成**：建库 `health_know` → 执行 `sql/schema.sql` 建 6 表 + 1 视图 → 导入全部演示数据（3 账号 / 6 分类 / 8 文章 / 4 问答 / 3 收藏 / 8 素材）。
+>   手动初始化：`npm run db:init`（幂等）／`npm run db:init -- --reset`（清库重建）。
+> - **JSON 文件驱动（降级方案）**：未装 MySQL 时设 `DB_DRIVER=json`，零依赖直接运行，数据落 `server/data/db.json`。
+>   两种驱动的种子数据共用同一份 `src/db/seed.js`，演示口径完全一致。
 
-### 默认账号（JSON 驱动种子数据）
+### 默认账号（种子数据）
 
 | 角色 | 用户名 | 密码 | 可访问 |
 |---|---|---|---|
