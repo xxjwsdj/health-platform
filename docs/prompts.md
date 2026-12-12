@@ -10,10 +10,26 @@
 | 字段 | 说明 |
 |---|---|
 | 工具 | 生成使用的模型/产品 |
-| 时间 | 精确到秒，与 `assets/images/_source/` 原稿文件名时间戳一致 |
-| 种子 | 工具返回则记录，未返回则如实写"未返回"，不编造 |
+| 时间 | 精确到秒，与生成记录一致 |
+| 种子 | 工具返回则记录；**本工具未返回 seed 字段，故如实写"未返回"，不编造**，并按下方"可追溯标识"补足追溯性 |
 | 输出 | 最终落地的文件名（已转为 WebP） |
 | 评价 | 对生成结果的人工判断：采用 / 局部调整 / 重生成 |
+
+### 关于"种子值可追溯"的说明（现场核查用）
+
+生成工具（WorkBuddy ImageGen）的返回体不含 seed 字段，因此**不能编造数值**。为满足可追溯要求，每条记录改用**「生成时间戳 + 输出文件名 + 尺寸/质量参数」三元组**作为替代标识，并与成品文件、凭证联系表截图三方互相对照：
+
+| 台账编号 | 可追溯标识（时间 / 输出 / 参数） | 成品文件 | 凭证截图位置 |
+|---|---|---|---|
+| P-01 | 2026-11-19 11:49:17 / `banner-home.webp` / 1536×1024→1400×933, medium | `assets/images/banner-home.webp` | `assets/evidence/aigc-assets-contact-sheet.png` 第 1 格 |
+| P-02 | 2026-11-19 11:49:29 / `cover-chronic.webp` / 1024×1024, medium | `assets/images/cover-chronic.webp` | 同上，第 2 格 |
+| P-03 | 2026-11-19 11:49:48 / `cover-medication.webp` / 1024×1024 | `assets/images/cover-medication.webp` | 同上，第 3 格 |
+| P-04 | 2026-11-19 11:50:07 / `cover-nutrition.webp` / 1024×1024 | `assets/images/cover-nutrition.webp` | 同上，第 4 格 |
+| P-05 | 2026-11-19 11:50:18 / `cover-mental.webp` / 1024×1024 | `assets/images/cover-mental.webp` | 同上，第 5 格 |
+| P-06 | 2026-11-19 11:50:38 / `cover-maternal.webp` / 1024×1024 | `assets/images/cover-maternal.webp` | 同上，第 6 格 |
+| P-07 | 2026-11-19 11:55:09 / `cover-firstaid.webp` / 1024×1024 | `assets/images/cover-firstaid.webp` | 同上，第 7 格 |
+
+> 原始 PNG 稿已在交付精简阶段移除，不参与打包；追溯以本表 + `docs/06-素材来源与授权清单.md` §五 + 成品图自带的「AI生成」水印为准。
 
 ---
 
