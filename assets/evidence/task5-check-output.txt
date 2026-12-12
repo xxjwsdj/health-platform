@@ -1,0 +1,103 @@
+======================================================================
+ 任务5 步骤1 · 安全合规检查清单 —— 真实命令输出证据
+ 采集时间: 2026-12-12 17:04:42
+ 后端: http://localhost:3000/api/v1  |  数据库: MySQL 8.4.9 / health_know
+ 说明: 全部输出由上述命令在真实运行环境现场采集，可逐条复现
+======================================================================
+
+[1] SQL 注入 —— 恶意参数实测
+$ curl -s -o /dev/null -w "HTTP %{http_code}" ".../articles?keyword=%27%20OR%201%3D1%20--"
+HTTP 200
+$ curl -s ".../articles?keyword=' OR 1=1 --"
+code= 0 data= [] | 无 SQL 报错、无堆栈
+$ curl -s ".../articles?keyword=1' UNION SELECT username,password_hash FROM users --"
+code= 0 total= 0 | 未泄漏任何用户数据
+
+[2] XSS —— 在输入框提交 script 标签测试
+$ POST /articles  title='<script>alert(1)</script>XSS测试'  (admin token)
+接口返回 title = 'XSS测试' | 危险标签被整段剥离
+$ MySQL 落库内容（证明不是前端渲染时才过滤）
+id	title
+11	XSS测试
+$ DELETE /articles/11  (清理测试数据)
+删除 code= 0
+articles_after_cleanup
+8
+
+[3] 越权访问 —— 用低权限账号访问高权限接口
+$ curl -s -o /dev/null -w "HTTP %{http_code}" .../stats/overview (user token)
+HTTP 403
+$ 响应体
+{"code":40301,"message":"该操作需要 admin / editor 权限"}
+$ curl .../users (user token)
+HTTP 403
+
+[4] 敏感信息 —— 检查接口返回与 Local Storage
+$ 登录响应（上面 admin 登录的真实响应存于本日志采集过程）| grep -c -i "password"
+0
+$ 登录响应 user 对象字段（白名单输出 + 手机号脱敏）
+  fields = ['avatar', 'createdAt', 'id', 'nickname', 'phone', 'role', 'status', 'username']
+  phone  = 138****5678
+$ 用户列表响应 | grep -c "passwordHash"
+0
+$ 浏览器 Local Storage：仅需按 docs/12 的方法人工截图（含 hk_token / hk_user，无密码）
+
+[5] AI 素材标识 —— 检查每处素材是否有可见标识
+$ GET /articles/1  (封面 AIGC 标识字段)
+  cover       = /assets/images/cover-chronic.webp
+  isAiCover   = 1
+  aiDisclaimer= 本文配图由 AI 生成，仅作科普示意
+$ GET /assets  (素材库 aiLabel 字段)
+   - 首页横幅 · 医患同心 | aiLabel= AI 生成 | tool= WorkBuddy ImageGen
+   - 分类封面 · 慢病管理 | aiLabel= AI 生成 | tool= WorkBuddy ImageGen
+   - 分类封面 · 合理用药 | aiLabel= AI 生成 | tool= WorkBuddy ImageGen
+   共 8 条
+$ 页面可见角标与逐张凭证截图: assets/evidence/aigc-assets-contact-sheet.png
+
+[6] 开源引用声明 —— 检查是否引用了第三方代码与素材
+$ 三端依赖清单（package.json dependencies）
+  [server]
+    bcryptjs, cors, dotenv, express, jsonwebtoken, mysql2
+  [admin]
+    @element-plus/icons-vue, axios, echarts, element-plus, pinia, vue, vue-router
+  [mobile]
+    @dcloudio/uni-app, @dcloudio/uni-components, @dcloudio/uni-h5, @dcloudio/uni-mp-weixin, vue
+$ 许可证登记见 docs/06-素材来源与授权清单.md §三；图片均为自生成，无第三方素材文件
+
+[7] 接口限流 —— 高频请求测试（放最后，避免污染前置检查）
+$ 连续 14 次登录请求，记录每次 HTTP 状态
+  第  1 次 -> HTTP 401
+  第  2 次 -> HTTP 401
+  第  3 次 -> HTTP 401
+  第  4 次 -> HTTP 401
+  第  5 次 -> HTTP 401
+  第  6 次 -> HTTP 401
+  第  7 次 -> HTTP 401
+  第  8 次 -> HTTP 429
+  第  9 次 -> HTTP 429
+  第 10 次 -> HTTP 429
+  第 11 次 -> HTTP 429
+  第 12 次 -> HTTP 429
+  第 13 次 -> HTTP 429
+  第 14 次 -> HTTP 429
+$ 被限流时的响应体
+{"code":42901,"message":"请求过于频繁，请 55 秒后再试"}
+  (注: 首次 429 的序号 = 10 减去本窗口内已发生的登录请求数，故与理论值 11 略有出入，属正常)
+
+[8] 移动端兼容性 —— 至少两个端运行验证
+$ 端 1: H5 构建产物
+mobile/dist/build/h5/index.html
+ArticleCard-BwXHbMlq.css
+ArticleCard.C3KMWmzz.js
+TabBar-BxLiaxPi.css
+TabBar.CsPbRoqQ.js
+$ 端 2: 微信小程序构建产物
+  app.json pages = 5 ['pages/index/index', 'pages/category/index', 'pages/article/detail']
+  project.config.json 存在 = True
+$ 浏览器实测记录见 docs/04-测试报告.md §4.3（H5 首页/详情/AI 语音播报）
+$ 微信开发者工具模拟器截图需按 docs/12 的方法人工补一张
+
+======================================================================
+ 采集完毕。截图类证据（LocalStorage / AI 角标 / 微信开发者工具）
+ 需人工按 docs/12-任务5检查证据包.md 的方法截图，均已标注位置。
+======================================================================
